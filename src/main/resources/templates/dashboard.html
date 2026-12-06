@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Etiqa eMoney - Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f4f4f4;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        /* Mobile-first centered app frame (looks clean on desktop demo too) */
+        .app-container {
+            max-width: 440px;
+            margin: 0 auto;
+            background: #ffffff;
+            min-height: 100vh;
+            position: relative;
+            box-shadow: 0 0 20px rgba(0,0,0,0.08);
+            padding-bottom: 80px;
+        }
+        /* Curved Etiqa Gold Header */
+        .header-bg {
+            background-color: #FDB813;
+            padding: 24px 20px 75px 20px;
+            border-bottom-left-radius: 50% 35px;
+            border-bottom-right-radius: 50% 35px;
+        }
+        /* Balance Card */
+        .balance-card {
+            background: #ffffff;
+            border-radius: 18px;
+            padding: 20px;
+            margin: -55px 20px 20px 20px;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+        }
+        .divider-vertical {
+            border-right: 1px solid #e0e0e0;
+        }
+        .pidm-text {
+            font-size: 0.65rem;
+            color: #888;
+            text-align: center;
+            margin-top: 12px;
+        }
+        /* Quick Action Buttons */
+        .action-btn {
+            background: #ffffff;
+            border: 1px solid #f0f0f0;
+            border-radius: 14px;
+            padding: 12px 6px;
+            text-align: center;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.04);
+            text-decoration: none;
+            color: #333;
+            display: block;
+            transition: transform 0.15s;
+        }
+        .action-btn:hover {
+            transform: translateY(-2px);
+            color: #000;
+        }
+        .action-btn i {
+            font-size: 1.5rem;
+            color: #FDB813;
+            display: block;
+            margin-bottom: 4px;
+        }
+        .action-btn span {
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+        /* Transaction List */
+        .tx-item {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 12px 15px;
+            margin-bottom: 10px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+        }
+        /* Fetching Data Overlay (Matches your left wireframe!) */
+        #loadingOverlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(255, 255, 255, 0.75);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+        }
+        .loading-box {
+            background: #ffffff;
+            padding: 30px 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            text-align: center;
+        }
+        /* Bottom Navigation Bar */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            max-width: 440px;
+            background: #ffffff;
+            border-top: 1px solid #eee;
+            padding: 10px 0;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+        }
+        .bottom-nav a {
+            color: #FDB813;
+            font-size: 1.3rem;
+            text-decoration: none;
+        }
+        .qr-circle {
+            background: #333;
+            color: #fff !important;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem !important;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <!-- Loading Overlay (UC005 - Fetching Data) -->
+    <div id="loadingOverlay">
+        <div class="loading-box">
+            <div class="spinner-border text-dark mb-3" style="width: 3rem; height: 3rem;" role="status"></div>
+            <div class="fw-semibold text-dark">Fetching data ...</div>
+        </div>
+    </div>
+
+    <!-- Top Gold Header -->
+    <div class="header-bg d-flex justify-content-between align-items-center">
+        <div class="text-dark">
+            Welcome back, <strong th:text="${customerName}">Nurin Qistina</strong>
+        </div>
+        <button onclick="simulateRefresh()" class="btn btn-link text-dark p-0 fs-4" title="Refresh Balance">
+            <i class="bi bi-arrow-repeat"></i>
+        </button>
+    </div>
+
+    <!-- White Balance Card -->
+    <div class="balance-card">
+        <div class="row align-items-center">
+            <div class="col-6 divider-vertical">
+                <div class="fw-semibold text-dark" th:text="${planName}">Takaful-i</div>
+                <div class="text-muted small mb-2" th:text="${accountNo}">67 2306036 7</div>
+                <div class="text-muted" style="font-size: 0.78rem;">Pending Payout</div>
+                <div class="text-muted fw-semibold small">RM <span th:text="${pendingPayout}">300</span></div>
+            </div>
+            <div class="col-6 text-center">
+                <div class="text-muted small">Current Balance</div>
+                <div class="fs-4 fw-bold text-dark">RM <span th:text="${currentBalance}">1,250.86</span></div>
+            </div>
+        </div>
+        <div class="pidm-text">Protected by PIDM up to MYR 250,000 for each depositor</div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="px-3 mb-4">
+        <h6 class="fw-bold mb-3">What would you like to do today?</h6>
+        <div class="row g-2">
+            <div class="col-3">
+                <a th:href="@{/withdraw}" class="action-btn">
+                    <i class="bi bi-credit-card"></i>
+                    <span>Withdraw</span>
+                </a>
+            </div>
+            <div class="col-3">
+                <a th:href="@{/reinvest}" class="action-btn">
+                    <i class="bi bi-currency-dollar"></i>
+                    <span>Reinvest</span>
+                </a>
+            </div>
+            <div class="col-3">
+                <a th:href="@{/donate}" class="action-btn">
+                    <i class="bi bi-heart"></i>
+                    <span>Donate</span>
+                </a>
+            </div>
+            <div class="col-3">
+                <a th:href="@{/policies}" class="action-btn">
+                    <i class="bi bi-three-dots"></i>
+                    <span>More</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Transactions -->
+    <div class="px-3">
+        <h6 class="fw-bold mb-3">Recent Transaction</h6>
+
+        <div th:each="tx : ${transactions}" class="tx-item d-flex justify-content-between align-items-center">
+            <div class="d-flex align-items-center">
+                <div class="me-3 fs-4 text-dark">
+                    <i th:if="${tx.type == 'reinvest'}" class="bi bi-currency-dollar"></i>
+                    <i th:if="${tx.type == 'donate'}" class="bi bi-heart"></i>
+                    <i th:if="${tx.type == 'withdraw'}" class="bi bi-credit-card"></i>
+                </div>
+                <div>
+                    <div class="small fw-semibold text-dark" th:text="${tx.date}">Thu, 15 Jan 2026</div>
+                    <div class="small text-muted" th:text="${tx.ref}">542976455</div>
+                </div>
+            </div>
+            <div class="fw-bold text-dark" th:text="${tx.amount}">-RM300</div>
+        </div>
+
+        <!-- Links to UC006 View Payout Details -->
+        <div class="mt-2 mb-4">
+            <a th:href="@{/payout-details}" class="text-dark fw-bold text-decoration-none small">
+                View More <i class="bi bi-chevron-right"></i>
+            </a>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <div class="bottom-nav">
+        <a th:href="@{/dashboard}"><i class="bi bi-house-door-fill"></i></a>
+        <a th:href="@{/payout-details}"><i class="bi bi-file-earmark-text"></i></a>
+        <a th:href="@{/qr-code}" class="qr-circle">Q</a>
+        <a th:href="@{/notifications}"><i class="bi bi-bell"></i></a>
+        <a th:href="@{/settings}"><i class="bi bi-grid"></i></a>
+    </div>
+</div>
+
+<script>
+    function simulateRefresh() {
+        const overlay = document.getElementById('loadingOverlay');
+        overlay.style.display = 'flex';
+        setTimeout(() => {
+            overlay.style.display = 'none';
+        }, 1200);
+    }
+</script>
+</body>
+</html>
