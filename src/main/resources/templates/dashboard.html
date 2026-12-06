@@ -11,7 +11,6 @@
             background-color: #f4f4f4;
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
         }
-        /* Mobile-first centered app frame (looks clean on desktop demo too) */
         .app-container {
             max-width: 440px;
             margin: 0 auto;
@@ -21,14 +20,12 @@
             box-shadow: 0 0 20px rgba(0,0,0,0.08);
             padding-bottom: 80px;
         }
-        /* Curved Etiqa Gold Header */
         .header-bg {
             background-color: #FDB813;
             padding: 24px 20px 75px 20px;
             border-bottom-left-radius: 50% 35px;
             border-bottom-right-radius: 50% 35px;
         }
-        /* Balance Card */
         .balance-card {
             background: #ffffff;
             border-radius: 18px;
@@ -45,7 +42,6 @@
             text-align: center;
             margin-top: 12px;
         }
-        /* Quick Action Buttons */
         .action-btn {
             background: #ffffff;
             border: 1px solid #f0f0f0;
@@ -72,7 +68,6 @@
             font-size: 0.78rem;
             font-weight: 600;
         }
-        /* Transaction List */
         .tx-item {
             background: #f8f9fa;
             border-radius: 12px;
@@ -80,7 +75,6 @@
             margin-bottom: 10px;
             box-shadow: 0 2px 6px rgba(0,0,0,0.03);
         }
-        /* Fetching Data Overlay (Matches your left wireframe!) */
         #loadingOverlay {
             display: none;
             position: fixed;
@@ -97,7 +91,6 @@
             box-shadow: 0 10px 30px rgba(0,0,0,0.15);
             text-align: center;
         }
-        /* Bottom Navigation Bar */
         .bottom-nav {
             position: fixed;
             bottom: 0;
@@ -143,11 +136,16 @@
     <!-- Top Gold Header -->
     <div class="header-bg d-flex justify-content-between align-items-center">
         <div class="text-dark">
-            Welcome back, <strong th:text="${customerName}">Nurin Qistina</strong>
+            Welcome back, <strong th:text="${customerName}">Ahmad Ali</strong>
         </div>
-        <button onclick="simulateRefresh()" class="btn btn-link text-dark p-0 fs-4" title="Refresh Balance">
-            <i class="bi bi-arrow-repeat"></i>
-        </button>
+        <div>
+            <button onclick="simulateRefresh()" class="btn btn-link text-dark p-0 fs-4 me-2" title="Refresh Balance">
+                <i class="bi bi-arrow-repeat"></i>
+            </button>
+            <a th:href="@{/logout}" class="btn btn-link text-dark p-0 fs-5" title="Logout">
+                <i class="bi bi-box-arrow-right"></i>
+            </a>
+        </div>
     </div>
 
     <!-- White Balance Card -->
@@ -229,9 +227,9 @@
     <div class="bottom-nav">
         <a th:href="@{/dashboard}"><i class="bi bi-house-door-fill"></i></a>
         <a th:href="@{/payout-details}"><i class="bi bi-file-earmark-text"></i></a>
-        <a th:href="@{/qr-code}" class="qr-circle">Q</a>
-        <a th:href="@{/notifications}"><i class="bi bi-bell"></i></a>
-        <a th:href="@{/settings}"><i class="bi bi-grid"></i></a>
+        <a href="#" class="qr-circle">Q</a>
+        <a href="#"><i class="bi bi-bell"></i></a>
+        <a href="#"><i class="bi bi-grid"></i></a>
     </div>
 </div>
 
