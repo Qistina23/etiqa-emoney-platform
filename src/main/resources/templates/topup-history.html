@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/common :: head('Top Up History')}"></head>
+<body>
+<div class="app-container">
+    <div th:replace="~{fragments/common :: header('Top Up History')}"></div>
+
+    <div class="px-3" style="margin-top: -45px;">
+        <div th:each="tx : ${transactions}" class="tx-item d-flex justify-content-between align-items-center bg-white">
+            <div class="d-flex align-items-center">
+                <div class="me-3 fs-4 text-dark"><i class="bi bi-plus-circle"></i></div>
+                <div>
+                    <div class="small fw-semibold text-dark" th:text="${tx.date}">Thu, 15 Jan 2026</div>
+                    <div class="small text-muted"><span th:text="${tx.ref}">542976455</span> &middot; <span th:text="${tx.cardLabel}">Visa •••• 1111</span></div>
+                </div>
+            </div>
+            <div class="fw-bold text-dark">+RM <span th:text="${#numbers.formatDecimal(tx.amount, 1, 'COMMA', 2, 'POINT')}">100.00</span></div>
+        </div>
+
+        <div th:if="${#lists.isEmpty(transactions)}" class="page-card text-center text-muted small" style="margin: 0;">
+            No top ups yet.
+        </div>
+
+        <a th:href="@{/topup}" class="btn btn-etiqa w-100 py-2 rounded-3 mt-3">Top Up</a>
+    </div>
+
+    <div th:replace="~{fragments/common :: bottomnav}"></div>
+</div>
+</body>
+</html>

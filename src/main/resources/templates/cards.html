@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments/common :: head('My Cards')}"></head>
+<body>
+<div class="app-container">
+    <div th:replace="~{fragments/common :: header('My Cards')}"></div>
+
+    <div class="px-3" style="margin-top: -45px;">
+        <div th:if="${message}" class="alert alert-success small py-2" th:text="${message}"></div>
+        <div th:if="${error}" class="alert alert-danger small py-2" th:text="${error}"></div>
+
+        <div th:each="c : ${cards}" class="mb-4">
+            <div class="credit-card">
+                <div class="d-flex justify-content-between align-items-center">
+                    <i class="bi bi-wallet2"></i>
+                    <span>
+                        <span th:if="${c.defaultCard}" class="badge text-dark me-2" style="background-color: #FDB813;">Default</span>
+                        <span class="small fw-semibold" th:text="${c.brand}">Visa</span>
+                    </span>
+                </div>
+                <div class="card-no">•••• •••• •••• <span th:text="${c.last4}">1111</span></div>
+                <div class="d-flex justify-content-between small">
+                    <span th:text="${c.holderName}">AHMAD ALI</span>
+                    <span th:text="${c.expiry}">12/30</span>
+                </div>
+            </div>
+            <div class="d-flex gap-2 mt-2">
+                <form th:unless="${c.defaultCard}" th:action="@{/cards/{id}/default(id=${c.id})}" method="post" class="flex-fill">
+                    <button type="submit" class="btn btn-sm btn-etiqa w-100 rounded-3">Set as Default</button>
+                </form>
+                <form th:action="@{/cards/{id}/delete(id=${c.id})}" method="post" class="flex-fill"
+                      onsubmit="return confirm('Remove this card?');">
+                    <button type="submit" class="btn btn-sm btn-outline-dark w-100 rounded-3">Remove</button>
+                </form>
+            </div>
+        </div>
+
+        <div th:if="${#lists.isEmpty(cards)}" class="page-card text-center text-muted small" style="margin: 0 0 16px 0;">
+            You have no saved cards.
+        </div>
+
+        <a th:href="@{/cards/add}" class="btn btn-etiqa w-100 py-2 rounded-3">
+            <i class="bi bi-plus-lg me-1"></i> Add New Card
+        </a>
+    </div>
+
+    <div th:replace="~{fragments/common :: bottomnav}"></div>
+</div>
+</body>
+</html>
