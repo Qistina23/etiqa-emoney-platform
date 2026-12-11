@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Etiqa eMoney - Track Payout</title>
+    <th:block th:replace="~{fragments/wallet-layout :: head-links}"></th:block>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="header-bg d-flex justify-content-between align-items-center">
+        <a th:href="@{/payout-details}" class="back-btn" title="Back"><i class="bi bi-arrow-left"></i></a>
+        <h1 class="header-title">Track Payout</h1>
+        <span style="width: 1.3rem;"></span>
+    </div>
+
+    <!-- Payout summary -->
+    <div class="white-card text-center">
+        <div class="text-muted small" th:text="${payout.source}">Claim Settlement</div>
+        <div class="fs-3 fw-bold text-dark" th:text="${payout.formattedAmount()}">RM300.00</div>
+        <span class="status-badge" th:classappend="${payout.statusClass()}" th:text="${payout.statusLabel()}">Validated</span>
+        <div class="mt-3 text-start">
+            <div class="summary-row"><span>Payout reference</span><span th:text="${payout.ref}">PO-2026-0112</span></div>
+            <div class="summary-row"><span>Policy number</span><span th:text="${payout.policyNo}">T-67230360</span></div>
+            <div class="summary-row"><span>Created</span><span th:text="${payout.formattedCreated()}">12 Jan 2026</span></div>
+            <div class="summary-row"><span>Last update</span><span th:text="${payout.formattedUpdated()}">12 Jan 2026</span></div>
+        </div>
+    </div>
+
+    <!-- Lifecycle timeline (STD002 Payout Lifecycle) -->
+    <div class="white-card flat">
+        <div class="section-title">Payout progress</div>
+        <ul class="timeline">
+            <li th:each="step, it : ${steps}"
+                th:with="done=${it.index <= payout.stepIndex()}, problem=${payout.isTerminalProblem() and it.index == payout.stepIndex() + 1}"
+                th:classappend="${done} ? 'done' : (${problem} ? 'problem' : '')">
+                <span class="dot">
+                    <i th:if="${done}" class="bi bi-check"></i>
+                    <i th:if="${problem}" class="bi bi-exclamation"></i>
+                </span>
+                <div class="step-title" th:switch="${step}">
+                    <span th:case="'PENDING'">Payout created</span>
+                    <span th:case="'APPROVED'">Approved by Claims Officer</span>
+                    <span th:case="'VALIDATED'">Validated by Finance</span>
+                    <span th:case="'COMPLETED'"
+                          th:text="${payout.status == 'BLOCKED'} ? 'Held by compliance screening' : (${payout.status == 'PENDING_ACTIVATION'} ? 'Waiting for wallet activation' : 'Credited to eMoney wallet')">Credited to eMoney wallet</span>
+                </div>
+                <div class="step-sub" th:switch="${step}">
+                    <span th:case="'PENDING'">Your entitlement has been registered.</span>
+                    <span th:case="'APPROVED'">Claim details reviewed and approved.</span>
+                    <span th:case="'VALIDATED'">Finance has verified the payout amount.</span>
+                    <span th:case="'COMPLETED'">Fraud &amp; AML screening, then instant credit.</span>
+                </div>
+            </li>
+        </ul>
+        <div class="demo-hint mt-1" th:text="${payout.note}">Validated by Finance. Crediting to your wallet shortly.</div>
+    </div>
+
+    <div class="px-4" th:if="${payout.status == 'COMPLETED'}">
+        <div class="row g-2">
+            <div class="col-6"><a th:href="@{/withdraw}" class="btn btn-etiqa w-100 rounded-3 py-2">Withdraw</a></div>
+            <div class="col-6"><a th:href="@{/reinvest}" class="btn btn-outline-etiqa w-100 rounded-3 py-2">Reinvest</a></div>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/wallet-layout :: bottom-nav}"></div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,423 @@
+/*
+ * Etiqa eMoney – Wallet, Payout Tracking, Withdrawal & Reinvestment UI
+ * Uses the same tokens as login.html / dashboard.html:
+ *   gold  #FDB813 (hover #e5a50d), page bg #f4f4f4, card radius 18px,
+ *   font  'Segoe UI', Tahoma, Geneva, Verdana, sans-serif
+ */
+:root {
+    --etiqa-gold: #FDB813;
+    --etiqa-gold-dark: #e5a50d;
+    --etiqa-gold-soft: rgba(253, 184, 19, 0.15);
+    --etiqa-dark: #333333;
+    --etiqa-muted: #888888;
+    --etiqa-line: #f0f0f0;
+}
+
+body {
+    background-color: #f4f4f4;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.app-container {
+    max-width: 440px;
+    margin: 0 auto;
+    background: #ffffff;
+    min-height: 100vh;
+    position: relative;
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.08);
+    padding-bottom: 90px;
+}
+
+/* ---------- Header ---------- */
+.header-bg {
+    background-color: var(--etiqa-gold);
+    padding: 20px 20px 70px 20px;
+    border-bottom-left-radius: 50% 35px;
+    border-bottom-right-radius: 50% 35px;
+}
+.header-bg.compact {
+    padding-bottom: 28px;
+}
+.header-title {
+    font-weight: 700;
+    font-size: 1.05rem;
+    color: #000;
+    margin: 0;
+}
+.back-btn {
+    color: #000;
+    font-size: 1.3rem;
+    text-decoration: none;
+}
+
+/* ---------- Cards ---------- */
+.balance-card,
+.white-card {
+    background: #ffffff;
+    border-radius: 18px;
+    padding: 20px;
+    margin: -55px 20px 20px 20px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+}
+.white-card.flat {
+    margin: 0 20px 16px 20px;
+}
+.divider-vertical {
+    border-right: 1px solid #e0e0e0;
+}
+.pidm-text {
+    font-size: 0.65rem;
+    color: var(--etiqa-muted);
+    text-align: center;
+    margin-top: 12px;
+}
+.section-title {
+    font-weight: 700;
+    font-size: 0.95rem;
+    margin-bottom: 12px;
+}
+
+/* ---------- Buttons & inputs ---------- */
+.btn-etiqa {
+    background-color: var(--etiqa-gold);
+    color: #000;
+    font-weight: 600;
+    border: none;
+}
+.btn-etiqa:hover,
+.btn-etiqa:focus {
+    background-color: var(--etiqa-gold-dark);
+    color: #000;
+}
+.btn-outline-etiqa {
+    border: 1px solid var(--etiqa-gold);
+    color: #000;
+    font-weight: 600;
+    background: #fff;
+}
+.btn-outline-etiqa:hover {
+    background: var(--etiqa-gold-soft);
+    color: #000;
+}
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--etiqa-gold);
+    box-shadow: 0 0 0 0.2rem rgba(253, 184, 19, 0.25);
+}
+.amount-input {
+    font-size: 1.6rem;
+    font-weight: 700;
+    border: none;
+    border-bottom: 2px solid var(--etiqa-line);
+    border-radius: 0;
+    padding-left: 0;
+}
+.amount-input:focus {
+    box-shadow: none;
+    border-bottom-color: var(--etiqa-gold);
+}
+.quick-amount {
+    border: 1px solid var(--etiqa-line);
+    background: #f8f9fa;
+    border-radius: 20px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 4px 12px;
+    color: var(--etiqa-dark);
+}
+.quick-amount:hover {
+    background: var(--etiqa-gold-soft);
+    border-color: var(--etiqa-gold);
+}
+
+/* ---------- Tabs & filter chips ---------- */
+.seg-tabs {
+    display: flex;
+    background: #f4f4f4;
+    border-radius: 12px;
+    padding: 4px;
+    margin: 0 20px 16px 20px;
+}
+.seg-tabs a {
+    flex: 1;
+    text-align: center;
+    padding: 8px 0;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--etiqa-muted);
+    text-decoration: none;
+}
+.seg-tabs a.active {
+    background: #fff;
+    color: #000;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+}
+.chip-row {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 0 20px 4px 20px;
+    margin-bottom: 12px;
+}
+.chip {
+    white-space: nowrap;
+    border: 1px solid var(--etiqa-line);
+    border-radius: 20px;
+    padding: 5px 14px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--etiqa-dark);
+    text-decoration: none;
+    background: #fff;
+}
+.chip.active {
+    background: var(--etiqa-gold);
+    border-color: var(--etiqa-gold);
+    color: #000;
+}
+.filter-box {
+    background: #f8f9fa;
+    border-radius: 14px;
+    padding: 12px;
+    margin: 0 20px 14px 20px;
+}
+.filter-box label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--etiqa-muted);
+}
+
+/* ---------- Lists ---------- */
+.list-wrap {
+    padding: 0 20px;
+}
+.tx-item {
+    background: #f8f9fa;
+    border-radius: 12px;
+    padding: 12px 15px;
+    margin-bottom: 10px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+    text-decoration: none;
+    color: inherit;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+a.tx-item:hover {
+    color: inherit;
+    background: #f1f2f4;
+}
+.tx-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: var(--etiqa-gold-soft);
+    color: #000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    margin-right: 12px;
+    flex-shrink: 0;
+}
+.amount-credit {
+    color: #198754;
+}
+.empty-state {
+    text-align: center;
+    color: var(--etiqa-muted);
+    padding: 30px 10px;
+    font-size: 0.85rem;
+}
+.empty-state i {
+    font-size: 2rem;
+    color: var(--etiqa-gold);
+    display: block;
+    margin-bottom: 6px;
+}
+
+/* ---------- Status badges ---------- */
+.status-badge {
+    font-size: 0.66rem;
+    font-weight: 700;
+    border-radius: 20px;
+    padding: 2px 9px;
+    display: inline-block;
+    letter-spacing: 0.2px;
+}
+.status-completed { background: #d1f2df; color: #146c43; }
+.status-pending   { background: var(--etiqa-gold-soft); color: #8a6100; }
+.status-review    { background: #e2e8ff; color: #3949ab; }
+.status-failed    { background: #fde2e1; color: #b02a37; }
+
+/* ---------- Selectable cards (bank / product) ---------- */
+.select-card {
+    display: block;
+    border: 1.5px solid var(--etiqa-line);
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+}
+.select-card:hover {
+    border-color: var(--etiqa-gold);
+}
+.select-input:checked + .select-card {
+    border-color: var(--etiqa-gold);
+    background: var(--etiqa-gold-soft);
+}
+.select-input:disabled + .select-card {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+.select-input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+.tag {
+    font-size: 0.62rem;
+    font-weight: 700;
+    border-radius: 6px;
+    padding: 1px 6px;
+    background: #f4f4f4;
+    color: var(--etiqa-dark);
+}
+
+/* ---------- Summary rows ---------- */
+.summary-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.86rem;
+    padding: 7px 0;
+    border-bottom: 1px dashed #e6e6e6;
+}
+.summary-row:last-child {
+    border-bottom: none;
+}
+.summary-row span:first-child {
+    color: var(--etiqa-muted);
+}
+.summary-row span:last-child {
+    font-weight: 600;
+    text-align: right;
+}
+
+/* ---------- OTP ---------- */
+.otp-input {
+    letter-spacing: 12px;
+    font-size: 1.5rem;
+    font-weight: 700;
+    text-align: center;
+}
+
+/* ---------- Payout timeline (STD002) ---------- */
+.timeline {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+.timeline li {
+    position: relative;
+    padding: 0 0 22px 36px;
+}
+.timeline li::before {
+    content: "";
+    position: absolute;
+    left: 11px;
+    top: 24px;
+    bottom: 0;
+    width: 2px;
+    background: #e6e6e6;
+}
+.timeline li:last-child::before {
+    display: none;
+}
+.timeline .dot {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #e6e6e6;
+    color: #fff;
+    font-size: 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.timeline li.done .dot { background: var(--etiqa-gold); color: #000; }
+.timeline li.done::before { background: var(--etiqa-gold); }
+.timeline li.problem .dot { background: #dc3545; }
+.timeline .step-title { font-weight: 600; font-size: 0.88rem; }
+.timeline .step-sub { font-size: 0.75rem; color: var(--etiqa-muted); }
+
+/* ---------- Result screen ---------- */
+.result-icon {
+    font-size: 3.6rem;
+    line-height: 1;
+}
+.result-icon.status-completed { color: #198754; background: none; }
+.result-icon.status-failed    { color: #dc3545; background: none; }
+.result-icon.status-review    { color: #3949ab; background: none; }
+.result-icon.status-pending   { color: var(--etiqa-gold-dark); background: none; }
+
+/* ---------- Loading overlay (same as dashboard) ---------- */
+#loadingOverlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(255, 255, 255, 0.75);
+    z-index: 9999;
+    justify-content: center;
+    align-items: center;
+}
+.loading-box {
+    background: #ffffff;
+    padding: 30px 40px;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+    text-align: center;
+}
+
+/* ---------- Bottom nav (same as dashboard) ---------- */
+.bottom-nav {
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+    max-width: 440px;
+    background: #ffffff;
+    border-top: 1px solid #eee;
+    padding: 10px 0;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    z-index: 10;
+}
+.bottom-nav a {
+    color: var(--etiqa-gold);
+    font-size: 1.3rem;
+    text-decoration: none;
+}
+.qr-circle {
+    background: #333;
+    color: #fff !important;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem !important;
+    font-weight: bold;
+}
+.demo-hint {
+    font-size: 0.72rem;
+    color: var(--etiqa-muted);
+    background: #f8f9fa;
+    border-radius: 10px;
+    padding: 8px 10px;
+}

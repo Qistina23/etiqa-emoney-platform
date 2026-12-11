@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Etiqa eMoney - Transaction Result</title>
+    <th:block th:replace="~{fragments/wallet-layout :: head-links}"></th:block>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="header-bg compact text-center">
+        <h1 class="header-title">Transaction Status</h1>
+    </div>
+
+    <div class="text-center px-4 pt-4">
+        <i class="bi result-icon" th:classappend="${result.icon()} + ' ' + ${result.statusClass()}"></i>
+        <h5 class="fw-bold mt-3" th:text="${result.title}">Withdrawal successful</h5>
+        <p class="text-muted small" th:text="${result.message}">RM500.00 is on its way to Maybank •••• 4417.</p>
+    </div>
+
+    <div class="white-card flat" th:if="${result.transaction != null}" th:with="tx=${result.transaction}">
+        <div class="summary-row"><span>Type</span><span th:text="${tx.typeLabel()}">Withdrawal</span></div>
+        <div class="summary-row"><span>Amount</span><span th:text="${tx.formattedAmount()}">-RM500.00</span></div>
+        <div class="summary-row"><span>To</span><span th:text="${tx.counterparty}">Maybank •••• 4417</span></div>
+        <div class="summary-row"><span>Reference</span><span th:text="${tx.ref}">123456789</span></div>
+        <div class="summary-row"><span>Date &amp; time</span><span th:text="${tx.formattedDateTime()}">11 Dec 2026, 09:00 PM</span></div>
+        <div class="summary-row">
+            <span>Status</span>
+            <span><span class="status-badge" th:classappend="${tx.statusClass()}" th:text="${tx.statusLabel()}">Completed</span></span>
+        </div>
+    </div>
+
+    <div class="white-card flat">
+        <div class="summary-row"><span>Wallet balance</span><span>RM <span th:text="${currentBalance}">750.86</span></span></div>
+    </div>
+
+    <div class="px-4">
+        <a th:href="@{/payout-details(tab='history')}" class="btn btn-etiqa w-100 py-2 rounded-3 mb-2">View Transaction History</a>
+        <a th:href="@{/dashboard}" class="btn btn-light w-100 py-2 rounded-3">Back to Home</a>
+    </div>
+
+    <div th:replace="~{fragments/wallet-layout :: bottom-nav}"></div>
+</div>
+
+</body>
+</html>

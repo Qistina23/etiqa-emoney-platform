@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Etiqa eMoney - Wallet &amp; Payouts</title>
+    <th:block th:replace="~{fragments/wallet-layout :: head-links}"></th:block>
+</head>
+<body>
+
+<div class="app-container">
+    <!-- UC-005: Header -->
+    <div class="header-bg d-flex justify-content-between align-items-center">
+        <a th:href="@{/dashboard}" class="back-btn" title="Back"><i class="bi bi-arrow-left"></i></a>
+        <h1 class="header-title">Wallet &amp; Payouts</h1>
+        <a th:href="@{/payout-details(tab=${tab})}" class="back-btn" title="Refresh"><i class="bi bi-arrow-repeat"></i></a>
+    </div>
+
+    <!-- UC-005 step 2: balance + wallet status -->
+    <div class="balance-card">
+        <div class="row align-items-center">
+            <div class="col-6 divider-vertical">
+                <div class="text-muted small">Current Balance</div>
+                <div class="fs-4 fw-bold text-dark">RM <span th:text="${currentBalance}">1,250.86</span></div>
+                <span class="status-badge status-completed mt-1"><i class="bi bi-shield-check"></i> Wallet Active</span>
+            </div>
+            <div class="col-6 ps-3">
+                <div class="text-muted" style="font-size: 0.78rem;">Pending Payout</div>
+                <div class="fw-semibold">RM <span th:text="${pendingPayout}">300.00</span></div>
+                <div class="d-flex gap-2 mt-2">
+                    <a th:href="@{/withdraw}" class="btn btn-etiqa btn-sm rounded-3 px-2">Withdraw</a>
+                    <a th:href="@{/reinvest}" class="btn btn-outline-etiqa btn-sm rounded-3 px-2">Reinvest</a>
+                </div>
+            </div>
+        </div>
+        <div class="pidm-text">Protected by PIDM up to MYR 250,000 for each depositor</div>
+    </div>
+
+    <div th:if="${filterError}" class="alert alert-warning small py-2 mx-4" th:text="${filterError}"></div>
+
+    <!-- Tabs -->
+    <div class="seg-tabs">
+        <a th:href="@{/payout-details(tab='payouts')}" th:classappend="${tab == 'payouts'} ? 'active'">Payout Tracking</a>
+        <a th:href="@{/payout-details(tab='history')}" th:classappend="${tab == 'history'} ? 'active'">Transaction History</a>
+    </div>
+
+    <!-- ============ TAB 1: Payout tracking (UC-005 step 3) ============ -->
+    <th:block th:if="${tab == 'payouts'}">
+        <div class="chip-row">
+            <a th:each="s : ${ {'ALL','PENDING','COMPLETED','BLOCKED'} }"
+               th:href="@{/payout-details(tab='payouts', status=${s})}"
+               th:classappend="${status == s} ? 'active'"
+               th:text="${s == 'ALL'} ? 'All' : (${s == 'PENDING'} ? 'In Progress' : ${#strings.capitalize(#strings.toLowerCase(s))})"
+               class="chip">All</a>
+        </div>
+
+        <div class="list-wrap">
+            <a th:each="p : ${payouts}" th:href="@{/payout-details/{ref}(ref=${p.ref})}" class="tx-item">
+                <div class="d-flex align-items-center">
+                    <div class="tx-icon"><i class="bi bi-arrow-down-left-circle"></i></div>
+                    <div>
+                        <div class="small fw-semibold text-dark" th:text="${p.source}">Claim Settlement</div>
+                        <div class="small text-muted">
+                            <span th:text="${p.ref}">PO-2026-0112</span> ·
+                            <span th:text="${p.formattedCreated()}">12 Jan 2026</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="text-end">
+                    <div class="fw-bold text-dark" th:text="${p.formattedAmount()}">RM300.00</div>
+                    <span class="status-badge" th:classappend="${p.statusClass()}" th:text="${p.statusLabel()}">Validated</span>
+                </div>
+            </a>
+
+            <div th:if="${#lists.isEmpty(payouts)}" class="empty-state">
+                <i class="bi bi-inbox"></i>
+                No payouts found for this status.
+            </div>
+        </div>
+    </th:block>
+
+    <!-- ============ TAB 2: Transaction history (UC-005 step 4 + A.1 filter) ============ -->
+    <th:block th:if="${tab == 'history'}">
+        <form th:action="@{/payout-details}" method="get" class="filter-box">
+            <input type="hidden" name="tab" value="history">
+            <div class="row g-2">
+                <div class="col-12">
+                    <label for="type">Type</label>
+                    <select id="type" name="type" class="form-select form-select-sm">
+                        <option value="ALL" th:selected="${type == 'ALL'}">All transactions</option>
+                        <option value="PAYOUT" th:selected="${type == 'PAYOUT'}">Payout credits</option>
+                        <option value="WITHDRAW" th:selected="${type == 'WITHDRAW'}">Withdrawals</option>
+                        <option value="REINVEST" th:selected="${type == 'REINVEST'}">Reinvestments</option>
+                        <option value="DONATE" th:selected="${type == 'DONATE'}">Donations</option>
+                    </select>
+                </div>
+                <div class="col-6">
+                    <label for="from">From</label>
+                    <input id="from" type="date" name="from" class="form-control form-control-sm" th:value="${from}">
+                </div>
+                <div class="col-6">
+                    <label for="to">To</label>
+                    <input id="to" type="date" name="to" class="form-control form-control-sm" th:value="${to}">
+                </div>
+                <div class="col-8">
+                    <button type="submit" class="btn btn-etiqa btn-sm w-100 rounded-3"><i class="bi bi-funnel"></i> Apply filter</button>
+                </div>
+                <div class="col-4">
+                    <a th:href="@{/payout-details(tab='history')}" class="btn btn-light btn-sm w-100 rounded-3">Reset</a>
+                </div>
+            </div>
+        </form>
+
+        <div class="list-wrap">
+            <div th:each="tx : ${transactions}" class="tx-item">
+                <div class="d-flex align-items-center">
+                    <div class="tx-icon"><i class="bi" th:classappend="${tx.icon()}"></i></div>
+                    <div>
+                        <div class="small fw-semibold text-dark" th:text="${tx.description}">Withdrawal to Maybank</div>
+                        <div class="small text-muted">
+                            <span th:text="${tx.formattedDate()}">Wed, 24 Dec 2025</span> ·
+                            <span th:text="${tx.ref}">983574978</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="text-end">
+                    <div class="fw-bold" th:classappend="${tx.isCredit()} ? 'amount-credit' : 'text-dark'"
+                         th:text="${tx.formattedAmount()}">-RM100.00</div>
+                    <span class="status-badge" th:classappend="${tx.statusClass()}" th:text="${tx.statusLabel()}">Completed</span>
+                </div>
+            </div>
+
+            <div th:if="${#lists.isEmpty(transactions)}" class="empty-state">
+                <i class="bi bi-search"></i>
+                No transactions match your filter.
+            </div>
+        </div>
+    </th:block>
+
+    <div th:replace="~{fragments/wallet-layout :: bottom-nav}"></div>
+</div>
+
+</body>
+</html>
