@@ -32,8 +32,11 @@ import java.util.concurrent.ThreadLocalRandom;
  *
  * All mutating methods are synchronized so concurrent requests cannot
  * double-debit the wallet (SRS 2.4 d, DC-007).
+ *
+ * The bean is named explicitly so it can live next to the Top Up module's
+ * com.etiqa.emoney.service.WalletService without a bean-name conflict.
  */
-@Service
+@Service("payoutWalletService")
 public class WalletService {
 
     private static final Logger AUDIT = LoggerFactory.getLogger("AUDIT");
