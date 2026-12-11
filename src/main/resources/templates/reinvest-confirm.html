@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Etiqa eMoney - Confirm Reinvestment</title>
+    <th:block th:replace="~{fragments/wallet-layout :: head-links}"></th:block>
+</head>
+<body>
+
+<div class="app-container">
+    <div th:replace="~{fragments/wallet-layout :: loading('Processing reinvestment ...')}"></div>
+
+    <div class="header-bg d-flex justify-content-between align-items-center">
+        <a th:href="@{/reinvest(product=${product.code})}" class="back-btn" title="Back"><i class="bi bi-arrow-left"></i></a>
+        <h1 class="header-title">Confirm Reinvestment</h1>
+        <span style="width: 1.3rem;"></span>
+    </div>
+
+    <div class="white-card">
+        <div class="d-flex align-items-center mb-3">
+            <div class="tx-icon"><i class="bi" th:classappend="${product.icon}"></i></div>
+            <div>
+                <div class="fw-semibold" th:text="${product.name}">Takaful-i Saver</div>
+                <div class="text-muted small" th:text="${product.category}">Family Takaful</div>
+            </div>
+        </div>
+        <div class="summary-row"><span>Amount</span><span>RM <span th:text="${amountFormatted}">300.00</span></span></div>
+        <div class="summary-row"><span>Paid from</span><span>eMoney Wallet</span></div>
+        <div class="summary-row"><span>Balance after</span><span>RM <span th:text="${balanceAfter}">950.86</span></span></div>
+        <div class="summary-row">
+            <span>Eligibility</span>
+            <span th:switch="${product.eligibility}">
+                <span th:case="'ELIGIBLE'" class="status-badge status-completed">Eligible</span>
+                <span th:case="'PENDING_INFO'" class="status-badge status-review">Info needed</span>
+                <span th:case="*" class="status-badge status-failed">Not eligible</span>
+            </span>
+        </div>
+    </div>
+
+    <div class="px-4">
+        <div class="alert small py-2"
+             th:classappend="${product.isEligible()} ? 'alert-success' : 'alert-warning'">
+            <i class="bi" th:classappend="${product.isEligible()} ? 'bi-check-circle' : 'bi-exclamation-triangle'"></i>
+            <span th:text="${product.eligibilityNote}">You hold an active Takaful-i policy.</span>
+        </div>
+
+        <form th:action="@{/reinvest/confirm}" method="post" data-loading>
+            <input type="hidden" name="productCode" th:value="${product.code}">
+            <input type="hidden" name="amount" th:value="${amount}">
+            <button type="submit" class="btn btn-etiqa w-100 py-2 rounded-3 mb-2">
+                Confirm Reinvest <i class="bi bi-check2-circle ms-1"></i>
+            </button>
+        </form>
+        <!-- UC-008 A.1: change product selection -->
+        <a th:href="@{/reinvest(product=${product.code})}" class="btn btn-outline-etiqa w-100 py-2 rounded-3 mb-2">Change product</a>
+        <a th:href="@{/payout-details}" class="btn btn-light w-100 py-2 rounded-3">Cancel</a>
+    </div>
+
+    <div th:replace="~{fragments/wallet-layout :: bottom-nav}"></div>
+</div>
+
+<script th:replace="~{fragments/wallet-layout :: loading-script}"></script>
+</body>
+</html>
