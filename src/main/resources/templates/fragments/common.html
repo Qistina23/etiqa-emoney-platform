@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<!-- Shared head, header and bottom nav. Same colours/fonts as login.html and dashboard.html -->
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="'Etiqa eMoney - ' + ${title}">Etiqa eMoney</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body { background-color: #f4f4f4; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .app-container { max-width: 440px; margin: 0 auto; background: #ffffff; min-height: 100vh;
+            position: relative; box-shadow: 0 0 20px rgba(0,0,0,0.08); padding-bottom: 80px; }
+        .header-bg { background-color: #FDB813; padding: 24px 20px 75px 20px;
+            border-bottom-left-radius: 50% 35px; border-bottom-right-radius: 50% 35px; }
+        .page-card { background: #ffffff; border-radius: 18px; padding: 20px;
+            margin: -55px 20px 20px 20px; box-shadow: 0 6px 18px rgba(0,0,0,0.08); }
+        .btn-etiqa { background-color: #FDB813; color: #000; font-weight: 600; border: none; }
+        .btn-etiqa:hover { background-color: #e5a50d; color: #000; }
+        .form-control:focus { border-color: #FDB813; box-shadow: 0 0 0 0.2rem rgba(253, 184, 19, 0.25); }
+        .form-check-input:checked { background-color: #FDB813; border-color: #FDB813; }
+        .tx-item { background: #f8f9fa; border-radius: 12px; padding: 12px 15px; margin-bottom: 10px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.03); }
+        .chip { background: #ffffff; border: 1px solid #f0f0f0; border-radius: 14px; padding: 10px 0;
+            font-weight: 600; font-size: 0.85rem; box-shadow: 0 3px 10px rgba(0,0,0,0.04); width: 100%; }
+        .chip:hover { transform: translateY(-2px); }
+        .credit-card { background: linear-gradient(135deg, #222222, #444444); color: #ffffff;
+            border-radius: 16px; padding: 18px; box-shadow: 0 6px 18px rgba(0,0,0,0.15); }
+        .credit-card i { color: #FDB813; font-size: 1.4rem; }
+        .card-no { letter-spacing: 2px; font-size: 1.15rem; margin: 18px 0 12px 0; }
+        .card-opt { border: 1px solid #f0f0f0; border-radius: 14px; padding: 12px 15px; margin-bottom: 10px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.03); }
+        .bottom-nav { position: fixed; bottom: 0; width: 100%; max-width: 440px; background: #ffffff;
+            border-top: 1px solid #eee; padding: 10px 0; display: flex; justify-content: space-around;
+            align-items: center; }
+        .bottom-nav a { color: #FDB813; font-size: 1.3rem; text-decoration: none; }
+        .qr-circle { background: #333; color: #fff !important; width: 42px; height: 42px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; font-size: 1rem !important; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div th:fragment="header(title)" class="header-bg d-flex align-items-center">
+    <a th:href="@{/dashboard}" class="text-dark fs-4 me-3"><i class="bi bi-arrow-left"></i></a>
+    <h5 class="fw-bold text-dark mb-0" th:text="${title}">Title</h5>
+</div>
+
+<div th:fragment="bottomnav" class="bottom-nav">
+    <a th:href="@{/dashboard}"><i class="bi bi-house-door-fill"></i></a>
+    <a th:href="@{/topup/history}"><i class="bi bi-file-earmark-text"></i></a>
+    <a th:href="@{/topup}" class="qr-circle">Q</a>
+    <a th:href="@{/cards}"><i class="bi bi-credit-card-2-front"></i></a>
+    <a href="#"><i class="bi bi-grid"></i></a>
+</div>
+
+</body>
+</html>
