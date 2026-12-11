@@ -61,30 +61,10 @@ public class SecurityDashboardController {
             model.addAttribute("pendingPayout", String.format("%,.0f", user.getPendingPayout()));
         }
 
-        // Get all transactions, but we will limit to 3 in the HTML
         List<PayoutTransaction> transactions = payoutTxRepo.findByUsernameOrderByIdDesc("ahmad");
         model.addAttribute("transactions", transactions);
 
         return "dashboard";
-    }
-
-    @GetMapping("/payout-details")
-    public String showPayoutDetails(@RequestParam(value = "filter", required = false, defaultValue = "all") String filter, Model model) {
-        List<PayoutTransaction> transactions;
-        
-        if ("all".equals(filter)) {
-            transactions = payoutTxRepo.findByUsernameOrderByIdDesc("ahmad");
-        } else {
-            transactions = payoutTxRepo.findByUsernameAndTypeOrderByIdDesc("ahmad", filter);
-        }
-        
-        model.addAttribute("currentFilter", filter);
-        model.addAttribute("transactions", transactions);
-        
-        // Pass user info so the header can say "Ahmad Ali"
-        model.addAttribute("customerName", "Ahmad Ali"); 
-
-        return "payout-details";
     }
 
     @GetMapping("/logout")

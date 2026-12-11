@@ -6,8 +6,11 @@ import com.etiqa.emoney.wallet.model.OperationResult;
 import com.etiqa.emoney.wallet.model.Payout;
 import com.etiqa.emoney.wallet.model.ReinvestProduct;
 import com.etiqa.emoney.wallet.model.WalletTransaction;
+import com.etiqa.emoney.model.User;
+import com.etiqa.emoney.repository.UserRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -19,27 +22,13 @@ import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.ThreadLocalRandom;
 
-/**
- * In-memory wallet service for the Phase 1 demo.
- *
- * Covers:
- *  - UC-005 View Wallet & Payout Status (balance, payouts, filtered history)
- *  - UC-007 Withdraw Funds to Bank (balance check, screening, limits, bank ACK/NACK)
- *  - UC-008 Reinvest Funds (balance check, eligibility, screening, debit)
- *  - UC-009 Validate Reinvestment Eligibility (product eligibility outcome)
- *  - UC-010 / UC-011 simplified fraud screening and transaction limits
- *  - UC-014 every action is written to the audit log
- *
- * All mutating methods are synchronized so concurrent requests cannot
- * double-debit the wallet (SRS 2.4 d, DC-007).
- *
- * The bean is named explicitly so it can live next to the Top Up module's
- * com.etiqa.emoney.service.WalletService without a bean-name conflict.
- */
 @Service("payoutWalletService")
 public class WalletService {
 
     private static final Logger AUDIT = LoggerFactory.getLogger("AUDIT");
+
+    @Autowired
+    private UserRepository userRepo; // INJECTED DATABASE
 
     // ---- Limit policy (UC-011) ----
     public static final BigDecimal MIN_WITHDRAWAL = new BigDecimal("10.00");
@@ -51,7 +40,6 @@ public class WalletService {
     private static final BigDecimal NEW_ACCOUNT_REVIEW_THRESHOLD = new BigDecimal("500.00");
     private static final int MAX_OUTFLOWS_PER_10_MIN = 5;
 
-    private BigDecimal balance = new BigDecimal("1250.86");
     private final List<WalletTransaction> transactions = new ArrayList<>();
     private final List<Payout> payouts = new ArrayList<>();
     private final List<BankAccount> bankAccounts = new ArrayList<>();
@@ -66,7 +54,9 @@ public class WalletService {
     // =====================================================================
 
     public synchronized BigDecimal getBalance() {
-        return balance;
+        return userRepo.findByUsername("ahmad")
+                .map(user -> BigDecimal.valueOf(user.getCurrentBalance()))
+                .orElse(new BigDecimal("0.00"));
     }
 
     public String getFormattedBalance() {
@@ -123,11 +113,6 @@ public class WalletService {
         return bankAccounts.stream().filter(b -> b.id().equals(id)).findFirst();
     }
 
-    /**
-     * Form-level validation before 2FA: amount, balance (E.1) and limits (E.3).
-     *
-     * @return error message, or null when the request may continue to OTP
-     */
     public synchronized String precheckWithdrawal(String bankId, BigDecimal amount) {
         if (findBankAccount(bankId).isEmpty()) {
             return "Please select a linked bank account.";
@@ -138,13 +123,14 @@ public class WalletService {
         if (amount.scale() > 2) {
             return "Amount can have at most 2 decimal places.";
         }
-        if (amount.compareTo(balance) > 0) {
-            return "Insufficient balance. Your available balance is RM" + Money.format(balance) + ".";
+        
+        BigDecimal currentBalance = getBalance();
+        if (amount.compareTo(currentBalance) > 0) {
+            return "Insufficient balance. Your available balance is RM" + Money.format(currentBalance) + ".";
         }
         return checkLimits(amount);
     }
 
-    /** Near-limit warning (UC-011 A.1), or null. */
     public String nearLimitWarning(BigDecimal amount) {
         if (amount == null) {
             return null;
@@ -162,10 +148,6 @@ public class WalletService {
         return DAILY_OUTFLOW_LIMIT.subtract(todaysOutflow()).max(BigDecimal.ZERO);
     }
 
-    /**
-     * Executes the withdrawal after successful 2FA, following UC-007 normal flow:
-     * balance → fraud/AML → limits → bank → debit → notify → audit.
-     */
     public synchronized OperationResult withdraw(String bankId, BigDecimal amount) {
         BankAccount bank = findBankAccount(bankId).orElse(null);
         if (bank == null) {
@@ -174,14 +156,13 @@ public class WalletService {
         }
         String dest = bank.bankName() + " " + bank.maskedNo();
 
-        // E.1 Insufficient balance (re-checked: balance may have changed since the form)
-        if (amount.compareTo(balance) > 0) {
+        BigDecimal currentBalance = getBalance();
+        if (amount.compareTo(currentBalance) > 0) {
             audit("WITHDRAW", "REJECTED insufficient balance amount=" + amount);
             return new OperationResult(false, "REJECTED", "Insufficient balance",
-                    "Your available balance is RM" + Money.format(balance) + ".", null);
+                    "Your available balance is RM" + Money.format(currentBalance) + ".", null);
         }
 
-        // UC-010 Fraud & AML screening
         String fraud = screen("WITHDRAW", amount, bank);
         if ("BLOCKED".equals(fraud)) {
             WalletTransaction tx = record("WITHDRAW", "Withdrawal to " + bank.bankName(), amount.negate(), "BLOCKED", dest);
@@ -199,14 +180,12 @@ public class WalletService {
                             + "We will notify you once it is processed. Your balance was not deducted.", tx);
         }
 
-        // UC-011 Transaction limits
         String limitError = checkLimits(amount);
         if (limitError != null) {
             audit("WITHDRAW", "REJECTED limit exceeded amount=" + amount);
             return new OperationResult(false, "REJECTED", "Transaction limit exceeded", limitError, null);
         }
 
-        // Bank system ACK / NACK (E.4)
         if (bank.simulateNack()) {
             WalletTransaction tx = record("WITHDRAW", "Withdrawal to " + bank.bankName(), amount.negate(), "FAILED", dest);
             audit("WITHDRAW", "FAILED bank NACK ref=" + tx.ref());
@@ -215,16 +194,21 @@ public class WalletService {
                             + "Please try again later or choose another account.", tx);
         }
 
-        // ACK → debit wallet, mark completed
-        balance = balance.subtract(amount);
+        // ACK → debit wallet from DB, mark completed
+        BigDecimal newBalance = currentBalance.subtract(amount);
+        userRepo.findByUsername("ahmad").ifPresent(user -> {
+            user.setCurrentBalance(newBalance.doubleValue());
+            userRepo.save(user);
+        });
+
         WalletTransaction tx = record("WITHDRAW", "Withdrawal to " + bank.bankName(), amount.negate(), "COMPLETED", dest);
-        audit("WITHDRAW", "COMPLETED ref=" + tx.ref() + " amount=" + amount + " newBalance=" + balance);
+        audit("WITHDRAW", "COMPLETED ref=" + tx.ref() + " amount=" + amount + " newBalance=" + newBalance);
         return new OperationResult(true, "COMPLETED", "Withdrawal successful",
                 "RM" + Money.format(amount) + " is on its way to " + dest + ".", tx);
     }
 
     // =====================================================================
-    // UC-008  Reinvest Funds  /  UC-009  Validate Reinvestment Eligibility
+    // UC-008  Reinvest Funds
     // =====================================================================
 
     public List<ReinvestProduct> getProducts() {
@@ -235,7 +219,6 @@ public class WalletService {
         return products.stream().filter(p -> p.code().equals(code)).findFirst();
     }
 
-    /** Form-level validation: product, amount, minimum and balance. */
     public synchronized String precheckReinvest(String productCode, BigDecimal amount) {
         ReinvestProduct product = findProduct(productCode).orElse(null);
         if (product == null) {
@@ -250,26 +233,28 @@ public class WalletService {
         if (amount.compareTo(product.minAmount()) < 0) {
             return "Minimum amount for " + product.name() + " is " + product.formattedMin() + ".";
         }
-        if (amount.compareTo(balance) > 0) {
-            return "Insufficient balance. Your available balance is RM" + Money.format(balance) + ".";
+        
+        BigDecimal currentBalance = getBalance();
+        if (amount.compareTo(currentBalance) > 0) {
+            return "Insufficient balance. Your available balance is RM" + Money.format(currentBalance) + ".";
         }
         return null;
     }
 
-    /** UC-008 normal flow: balance → eligibility (UC-009) → screening (UC-010) → debit → confirm. */
     public synchronized OperationResult reinvest(String productCode, BigDecimal amount) {
         ReinvestProduct product = findProduct(productCode).orElse(null);
         if (product == null) {
             return new OperationResult(false, "REJECTED", "Product not found",
                     "The selected product is no longer available.", null);
         }
-        if (amount.compareTo(balance) > 0) {
+        
+        BigDecimal currentBalance = getBalance();
+        if (amount.compareTo(currentBalance) > 0) {
             audit("REINVEST", "REJECTED insufficient balance amount=" + amount);
             return new OperationResult(false, "REJECTED", "Insufficient balance",
-                    "Your available balance is RM" + Money.format(balance) + ".", null);
+                    "Your available balance is RM" + Money.format(currentBalance) + ".", null);
         }
 
-        // UC-009 eligibility
         if ("NOT_ELIGIBLE".equals(product.eligibility())) {
             audit("REINVEST", "REJECTED not eligible product=" + product.code());
             return new OperationResult(false, "REJECTED", "Not eligible for selected product",
@@ -282,7 +267,6 @@ public class WalletService {
                     product.eligibilityNote() + " Your balance was not deducted.", tx);
         }
 
-        // UC-010 screening
         String fraud = screen("REINVEST", amount, null);
         if ("BLOCKED".equals(fraud)) {
             WalletTransaction tx = record("REINVEST", "Reinvest – " + product.name(), amount.negate(), "BLOCKED", product.name());
@@ -292,7 +276,13 @@ public class WalletService {
                             + "Our Finance team has been alerted. Your balance was not deducted.", tx);
         }
 
-        balance = balance.subtract(amount);
+        // Debit from DB
+        BigDecimal newBalance = currentBalance.subtract(amount);
+        userRepo.findByUsername("ahmad").ifPresent(user -> {
+            user.setCurrentBalance(newBalance.doubleValue());
+            userRepo.save(user);
+        });
+
         WalletTransaction tx = record("REINVEST", "Reinvest – " + product.name(), amount.negate(), "COMPLETED", product.name());
         audit("REINVEST", "COMPLETED ref=" + tx.ref() + " product=" + product.code() + " amount=" + amount);
         return new OperationResult(true, "COMPLETED", "Reinvestment successful",
@@ -314,7 +304,6 @@ public class WalletService {
         return null;
     }
 
-    /** Simplified fraud/AML rules. Returns PASSED, MANUAL_REVIEW or BLOCKED. */
     private String screen(String type, BigDecimal amount, BankAccount bank) {
         LocalDateTime tenMinutesAgo = LocalDateTime.now().minusMinutes(10);
         long recent = transactions.stream()
@@ -323,11 +312,11 @@ public class WalletService {
                 .count();
         if (recent >= MAX_OUTFLOWS_PER_10_MIN) {
             audit("SCREENING", "BLOCKED rapid submissions type=" + type + " count=" + recent);
-            return "BLOCKED"; // MUC-002 transaction splitting / smurfing
+            return "BLOCKED"; 
         }
         if (bank != null && bank.newlyAdded() && amount.compareTo(NEW_ACCOUNT_REVIEW_THRESHOLD) > 0) {
             audit("SCREENING", "MANUAL_REVIEW new bank account bank=" + bank.id());
-            return "MANUAL_REVIEW"; // MUC-003 M4
+            return "MANUAL_REVIEW"; 
         }
         audit("SCREENING", "PASSED type=" + type + " amount=" + amount);
         return "PASSED";
@@ -350,7 +339,6 @@ public class WalletService {
         return tx;
     }
 
-    /** UC-014: every critical action leaves an audit trail. */
     public void audit(String action, String detail) {
         AUDIT.info("[customer=ahmad] action={} {}", action, detail);
     }
@@ -363,7 +351,7 @@ public class WalletService {
     }
 
     // =====================================================================
-    // Demo data (matches the figures shown on dashboard.html)
+    // Demo data
     // =====================================================================
 
     private void seed() {
