@@ -188,9 +188,9 @@
                 </a>
             </div>
             <div class="col-3">
-                <a th:href="@{/policies}" class="action-btn">
-                    <i class="bi bi-three-dots"></i>
-                    <span>More</span>
+                <a th:href="@{/topup}" class="action-btn">
+                    <i class="bi bi-wallet2"></i>
+                    <span>Top Up</span>
                 </a>
             </div>
         </div>
@@ -198,32 +198,34 @@
 
     <!-- Recent Transactions -->
     <div class="px-3">
+        <!-- Clean Header (No filter) -->
         <h6 class="fw-bold mb-3">Recent Transaction</h6>
 
-        <div th:each="tx : ${transactions}" class="tx-item d-flex justify-content-between align-items-center">
+        <!-- Loop through transactions, but only show the first 5 -->
+        <div th:each="tx, iter : ${transactions}" th:if="${iter.index < 5}" class="tx-item d-flex justify-content-between align-items-center">
             <div class="d-flex align-items-center">
                 <div class="me-3 fs-4 text-dark">
                     <i th:if="${tx.type == 'reinvest'}" class="bi bi-currency-dollar"></i>
                     <i th:if="${tx.type == 'donate'}" class="bi bi-heart"></i>
                     <i th:if="${tx.type == 'withdraw'}" class="bi bi-credit-card"></i>
+                    <i th:if="${tx.type == 'topup'}" class="bi bi-wallet2"></i>
                 </div>
                 <div>
-                    <div class="small fw-semibold text-dark" th:text="${tx.date}">Thu, 15 Jan 2026</div>
-                    <div class="small text-muted" th:text="${tx.ref}">542976455</div>
+                    <div class="small fw-semibold text-dark" th:text="${tx.txDate}">Thu, 15 Jan 2026</div>
+                    <div class="small text-muted" th:text="${tx.txRef}">542976455</div>
                 </div>
             </div>
             <div class="fw-bold text-dark" th:text="${tx.amount}">-RM300</div>
         </div>
 
-        <!-- Links to UC006 View Payout Details -->
-        <div class="mt-2 mb-4">
+        <!-- View More Link -->
+        <div class="mt-2 mb-4 text-center">
             <a th:href="@{/payout-details}" class="text-dark fw-bold text-decoration-none small">
-                View More <i class="bi bi-chevron-right"></i>
+                View All Transactions <i class="bi bi-chevron-right"></i>
             </a>
         </div>
     </div>
 
-    <!-- Bottom Navigation -->
     <div class="bottom-nav">
         <a th:href="@{/dashboard}"><i class="bi bi-house-door-fill"></i></a>
         <a th:href="@{/payout-details}"><i class="bi bi-file-earmark-text"></i></a>
@@ -231,7 +233,20 @@
         <a href="#"><i class="bi bi-bell"></i></a>
         <a href="#"><i class="bi bi-grid"></i></a>
     </div>
-</div>
+
+</div> <!-- Closes app-container -->
+
+<script>
+    function simulateRefresh() {
+        const overlay = document.getElementById('loadingOverlay');
+        overlay.style.display = 'flex';
+        setTimeout(() => {
+            overlay.style.display = 'none';
+        }, 1200);
+    }
+</script>
+</body>
+</html>
 
 <script>
     function simulateRefresh() {

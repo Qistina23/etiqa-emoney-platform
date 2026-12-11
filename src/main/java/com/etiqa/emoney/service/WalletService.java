@@ -2,6 +2,8 @@ package com.etiqa.emoney.service;
 
 import com.etiqa.emoney.model.Card;
 import com.etiqa.emoney.model.TopUpTransaction;
+import com.etiqa.emoney.model.User;
+import com.etiqa.emoney.repository.UserRepository;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -13,19 +15,26 @@ import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.ThreadLocalRandom;
 
-/** Top Up System module (in-memory for Phase 1). Balance starts at the same demo value as the dashboard. */
 @Service
 public class WalletService {
 
     public static final BigDecimal MIN_TOPUP = new BigDecimal("10");
     public static final BigDecimal MAX_TOPUP = new BigDecimal("5000");
 
-    private BigDecimal balance = new BigDecimal("1250.86");
+    private final UserRepository userRepo;
     private final List<TopUpTransaction> history = new ArrayList<>();
 
-    public synchronized BigDecimal getBalance() { return balance; }
+    public WalletService(UserRepository userRepo) {
+        this.userRepo = userRepo;
+    }
 
-    /** Returns an error message, or null when the amount is valid. */
+    // 1. Fetch the balance from SQLite
+    public synchronized BigDecimal getBalance() {
+        return userRepo.findByUsername("ahmad")
+                .map(user -> BigDecimal.valueOf(user.getCurrentBalance()))
+                .orElse(new BigDecimal("0.00"));
+    }
+
     public String validateAmount(BigDecimal amount) {
         if (amount == null) return "Enter a valid amount.";
         if (amount.scale() > 2) return "Amount can have at most 2 decimal places.";
@@ -34,9 +43,18 @@ public class WalletService {
         return null;
     }
 
+    // 2. Update the database when a top-up happens
     public synchronized TopUpTransaction topUp(BigDecimal amount, Card card) {
         BigDecimal value = amount.setScale(2, RoundingMode.HALF_UP);
-        balance = balance.add(value);
+        
+        // Fetch user, update their balance, and save to DB
+        Optional<User> userOpt = userRepo.findByUsername("ahmad");
+        if (userOpt.isPresent()) {
+            User user = userOpt.get();
+            user.setCurrentBalance(user.getCurrentBalance() + value.doubleValue());
+            userRepo.save(user);
+        }
+
         String ref = String.valueOf(ThreadLocalRandom.current().nextLong(100_000_000L, 1_000_000_000L));
         TopUpTransaction tx = new TopUpTransaction(ref, value, card.getLabel(), LocalDateTime.now(), "Successful");
         history.add(tx);
