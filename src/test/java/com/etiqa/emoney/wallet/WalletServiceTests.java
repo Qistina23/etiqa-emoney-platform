@@ -1,29 +1,53 @@
 package com.etiqa.emoney.wallet;
 
+import com.etiqa.emoney.model.User;
+import com.etiqa.emoney.repository.UserRepository;
 import com.etiqa.emoney.wallet.model.OperationResult;
 import com.etiqa.emoney.wallet.service.WalletService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.math.BigDecimal;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 /**
  * Unit tests for the Wallet & Payout Tracking and Withdrawal & Reinvestment module
  * (UC-005, UC-007, UC-008, UC-009, UC-010, UC-011).
+ *
+ * The wallet balance now lives in the users table, so the UserRepository is
+ * mocked with an in-memory demo user (no database needed for these tests).
  */
 class WalletServiceTests {
 
     private WalletService wallet;
+    private User ahmad;
 
     @BeforeEach
     void setUp() {
+        ahmad = new User();
+        ahmad.setUsername("ahmad");
+        ahmad.setCurrentBalance(1250.86);
+
+        UserRepository userRepo = mock(UserRepository.class);
+        when(userRepo.findByUsername("ahmad")).thenReturn(Optional.of(ahmad));
+
         wallet = new WalletService();
+        ReflectionTestUtils.setField(wallet, "userRepo", userRepo);
+    }
+
+    @Test
+    void successfulWithdrawalIsSavedToUserBalance() {
+        wallet.withdraw("MBB", new BigDecimal("200.00"));
+        assertEquals(1050.86, ahmad.getCurrentBalance(), 0.001);
     }
 
     // ---------- UC-005 ----------
