@@ -1,0 +1,311 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Etiqa eMoney - Claim Records</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
+          rel="stylesheet">
+
+    
+<!-- Search and Filter Form -->
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-body">
+
+        <form th:action="@{/claims/list}" method="get">
+
+            <div class="row g-3 align-items-end">
+
+                <!-- Search -->
+                <div class="col-md-6">
+                    <label for="search" class="form-label fw-bold">
+                        Search Claim
+                    </label>
+
+                    <input type="text"
+                           id="search"
+                           name="search"
+                           class="form-control"
+                           placeholder="Enter claim reference or policy number"
+                           th:value="${search}">
+                </div>
+
+                <!-- Status Filter -->
+                <div class="col-md-4">
+                    <label for="status" class="form-label fw-bold">
+                        Filter by Status
+                    </label>
+
+                    <select id="status"
+                            name="status"
+                            class="form-select">
+
+                        <option value="ALL"
+                                th:selected="${selectedStatus == 'ALL'}">
+                            All Statuses
+                        </option>
+
+                        <option value="PENDING"
+                                th:selected="${selectedStatus == 'PENDING'}">
+                            Pending
+                        </option>
+
+                        <option value="UNDER_REVIEW"
+                                th:selected="${selectedStatus == 'UNDER_REVIEW'}">
+                            Under Review
+                        </option>
+
+                        <option value="APPROVED"
+                                th:selected="${selectedStatus == 'APPROVED'}">
+                            Approved
+                        </option>
+
+                        <option value="REJECTED"
+                                th:selected="${selectedStatus == 'REJECTED'}">
+                            Rejected
+                        </option>
+
+                    </select>
+                </div>
+
+                <!-- Buttons -->
+                <div class="col-md-2 d-flex gap-2">
+                    <button type="submit"
+                            class="btn btn-warning">
+                        Search
+                    </button>
+
+                    <a href="/claims/list"
+                       class="btn btn-outline-secondary">
+                        Reset
+                    </a>
+                </div>
+
+            </div>
+
+        </form>
+
+    </div>
+</div>
+
+
+    <style>
+        body {
+            background: #f5f6fa;
+            font-family: Arial, sans-serif;
+        }
+
+        .main-content {
+            padding: 35px;
+        }
+
+        .page-header, .table-container {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+        }
+
+        .brand {
+            color: #d99b00;
+            font-weight: bold;
+            font-size: 23px;
+        }
+
+        .table thead th {
+            background: #fff5d9;
+            white-space: nowrap;
+            font-size: 13px;
+        }
+
+        .table tbody td {
+            vertical-align: middle;
+            font-size: 14px;
+        }
+
+        .status {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .pending {
+            background: #fff1c9;
+            color: #987000;
+        }
+
+        .under-review {
+            background: #e9ddff;
+            color: #7040ad;
+        }
+
+        .approved {
+            background: #d9f5e4;
+            color: #187944;
+        }
+
+        .rejected {
+            background: #ffe0e0;
+            color: #b52c2c;
+        }
+
+        .other-status {
+            background: #e8edf2;
+            color: #46515d;
+        }
+
+        .back-btn {
+            background: #FDB813;
+            border: none;
+            color: #222;
+            font-weight: bold;
+        }
+
+        .back-btn:hover {
+            background: #e5a500;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container-fluid main-content">
+
+    <!-- Header -->
+    <div class="page-header d-flex justify-content-between
+                align-items-center flex-wrap gap-3">
+
+        <div>
+            <div class="brand">
+                <i class="bi bi-shield-check"></i> Etiqa eMoney
+            </div>
+
+            <h4 class="fw-bold mt-3 mb-1">Claim Records</h4>
+
+            <p class="text-muted mb-0">
+                View and monitor all submitted customer claims.
+            </p>
+        </div>
+
+        <a href="/claims/processing" class="btn back-btn">
+            <i class="bi bi-arrow-left"></i> Dashboard
+        </a>
+
+    </div>
+
+    <!-- Claim Table -->
+    <div class="table-container">
+
+        <div class="d-flex justify-content-between
+                    align-items-center flex-wrap gap-2 mb-4">
+
+            <h5 class="fw-bold mb-0">
+                <i class="bi bi-folder2-open me-2"></i>
+                All Claims
+            </h5>
+
+            <span class="badge text-bg-warning p-2">
+                Total Records:
+                <span th:text="${#lists.size(claims)}">0</span>
+            </span>
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle">
+
+                <thead>
+                <tr>
+                    <th>Claim Reference</th>
+                    <th>Policy Number</th>
+                    <th>Category</th>
+                    <th>Claim Amount</th>
+                    <th>Submission Date</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+                </thead>
+
+                <tbody>
+
+                <tr th:each="claim : ${claims}">
+
+                    <td class="fw-bold"
+                        th:text="${claim.claimReference}">
+                        ETQ-0001
+                    </td>
+
+                    <td th:text="${claim.policyNumber}">
+                        POL-001
+                    </td>
+
+                    <td th:text="${claim.claimCategory}">
+                        Medical
+                    </td>
+
+                    <td>
+                        RM <span th:text="${claim.claimAmount}">500</span>
+                    </td>
+
+                    <td th:text="${claim.submittedAt != null ? #temporals.format(claim.submittedAt, 'dd MMM yyyy HH:mm') : '-'}">
+                        13 Dec 2026
+                    </td>
+
+                    <td>
+                        <span class="status"
+                              th:classappend="${claim.status == 'PENDING' ? ' pending' :
+                                               claim.status == 'UNDER_REVIEW' ? ' under-review' :
+                                               claim.status == 'APPROVED' ? ' approved' :
+                                               claim.status == 'REJECTED' ? ' rejected' :
+                                               ' other-status'}"
+                              th:text="${claim.status}">
+                            PENDING
+                        </span>
+                    </td>
+
+                    <td>
+                        <a th:href="@{/claims/details/{id}(id=${claim.id})}"
+                        class="btn btn-sm btn-outline-warning">
+                            <i class="bi bi-eye"></i> View
+                        </a>
+                    </td>
+
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(claims)}">
+                    <td colspan="7" class="text-center text-muted py-5">
+                        <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                        No claim records found.
+                    </td>
+                </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    <p class="text-center text-muted small">
+        © 2026 Etiqa eMoney Payout System
+    </p>
+
+</div>
+
+</body>
+</html>
